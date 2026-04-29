@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="th">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BOOM BIM — Crystal Price Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F8F7FF;color:#1a1a2e;padding:16px;font-size:14px}
+h1{font-size:18px;font-weight:700;color:#3B1F8C;margin-bottom:4px}
+.subtitle{font-size:12px;color:#888;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:0.5px solid #E5E7EB;border-radius:12px;padding:14px;margin-bottom:12px}
+.lbl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9CA3AF;margin-bottom:8px}
+.f{margin-bottom:8px}
+.f label{display:block;font-size:12px;color:#6B7280;margin-bottom:3px}
+.f input,.f select{width:100%;padding:7px 10px;border:1px solid #E5E7EB;border-radius:8px;font-size:13px;outline:none;transition:border .15s}
+.f input:focus,.f select:focus{border-color:#7C3AED}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hr{border:none;border-top:1px solid #F3F4F6;margin:10px 0}
+.sl{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sl label{font-size:12px;color:#6B7280;flex:1}
+.sl input[type=range]{flex:2;accent-color:#7C3AED}
+.sv{font-size:12px;font-weight:600;min-width:36px;text-align:right;color:#1a1a2e}
+/* cx */
+.cx-wrap{border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.cx-row{display:flex;align-items:center}
+.cx-row+.cx-row{border-top:1px solid #F3F4F6}
+.cx-cur{font-size:11px;font-weight:700;padding:0 10px;min-width:44px;text-align:center;background:#F9FAFB;align-self:stretch;display:flex;align-items:center;justify-content:center;border-right:1px solid #F3F4F6}
+.cx-cur.usd{color:#1D4ED8}.cx-cur.thb{color:#15803D}
+.cx-row input{flex:1;border:none;background:transparent;padding:8px 10px;font-size:14px;font-weight:600;color:#1a1a2e;outline:none}
+.cx-hint{font-size:10px;color:#9CA3AF;padding:3px 10px;background:#F9FAFB;border-top:1px solid #F3F4F6;display:flex;justify-content:space-between}
+/* seg */
+.seg{display:flex;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;margin-bottom:10px}
+.seg button{flex:1;padding:6px 0;font-size:12px;border:none;cursor:pointer;background:#fff;color:#6B7280;transition:.15s}
+.seg button.on{background:#7C3AED;color:#fff;font-weight:600}
+/* channel */
+.ch{margin-bottom:8px;border-radius:10px;overflow:hidden;border:1px solid #E5E7EB}
+.ch-h{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}
+.ch-n{font-size:12px;font-weight:600;color:#1a1a2e}
+.ch-p{font-size:17px;font-weight:700}
+.ch-b{padding:7px 12px;background:#F9FAFB}
+.ch-b table{width:100%;font-size:11px;border-collapse:collapse}
+.ch-b td{padding:2px 0;color:#6B7280}
+.ch-b td:last-child{text-align:right;color:#1a1a2e}
+.ch-b tr.sub td{color:#9CA3AF;font-size:10px;padding:1px 0}
+.ch-b tr.sub td:first-child{padding-left:10px}
+.ch-b tr.ads-r td{color:#7C3AED;font-weight:500}
+.ch-b tr.net-r td{font-weight:700;border-top:1px solid #E5E7EB;padding-top:4px}
+.off-h{background:#EAF3DE}.off-c{color:#3B6D11}
+.onl-h{background:#DBEAFE}.onl-c{color:#1E40AF}
+.shp-h{background:#FEE2E2}.shp-c{color:#B91C1C}
+/* tags */
+.tag{font-size:9px;padding:1px 4px;border-radius:3px;vertical-align:middle;margin-left:2px;font-weight:600}
+.tnew{background:#FEF3C7;color:#92400E}.tmall{background:#DBEAFE;color:#1E40AF}
+.tvat{background:#F3F4F6;color:#6B7280;border:1px solid #E5E7EB}
+.tcat{background:#D1FAE5;color:#065F46}
+/* summary */
+.sb{background:#F9FAFB;border-radius:8px;padding:10px 12px}
+.sr{display:flex;justify-content:space-between;font-size:12px;color:#6B7280;padding:2px 0}
+.sr.t{color:#1a1a2e;font-weight:700;border-top:1px solid #E5E7EB;margin-top:5px;padding-top:5px}
+/* ads */
+.ads-card{background:linear-gradient(135deg,#F5F0FF,#EDE9FE);border:1px solid #C4B5FD;border-radius:12px;padding:14px;margin-bottom:12px}
+.ads-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7C3AED;margin-bottom:8px}
+.ads-ch-seg{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.ach-btn{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid #C4B5FD;background:transparent;color:#7C3AED;cursor:pointer;font-weight:500}
+.ach-btn.on{background:#7C3AED;color:#fff;border-color:#7C3AED}
+.ads-zone{border-radius:8px;padding:7px 10px;font-size:11px;font-weight:500;margin:6px 0;display:flex;align-items:center;gap:7px}
+.z-ex{background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.3);color:#15803D}
+.z-gd{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#16A34A}
+.z-ok{background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.3);color:#A16207}
+.z-tg{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);color:#C2410C}
+.z-dg{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#B91C1C}
+.ads-m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+.ads-m{background:rgba(124,58,237,.08);border:1px solid #C4B5FD;border-radius:8px;padding:7px;text-align:center}
+.ads-ml{font-size:9px;color:#7C3AED;font-weight:600;margin-bottom:2px}
+.ads-mv{font-size:15px;font-weight:700;color:#5B21B6}
+/* profit summary */
+.profit-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.pc{border-radius:10px;overflow:hidden;border:1px solid #E5E7EB}
+.pc-hdr{padding:8px 10px 6px}
+.pc-chn{font-size:11px;font-weight:700;letter-spacing:.04em;margin-bottom:2px}
+.pc-sell{font-size:10px;font-weight:500;padding:1px 6px;border-radius:99px;display:inline-block;margin-bottom:4px}
+.pc-gr{font-size:10px;color:#9CA3AF;text-transform:uppercase;font-weight:600;letter-spacing:.05em;margin-bottom:2px}
+.pc-gv{font-size:22px;font-weight:700;line-height:1.1;margin-bottom:2px}
+.pc-gpct{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;display:inline-block}
+.pc-net{padding:8px 10px;background:rgba(124,58,237,.05);border-top:1px solid rgba(124,58,237,.15)}
+.pc-nl{font-size:10px;color:#7C3AED;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.pc-range-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px}
+.pc-best{font-size:18px;font-weight:700;color:#15803D}
+.pc-worst{font-size:18px;font-weight:700;color:#B91C1C}
+.range-arrow{font-size:12px;color:#9CA3AF}
+.pc-bar-wrap{height:6px;background:rgba(220,38,38,.15);border-radius:3px;margin:3px 0 4px;position:relative;overflow:hidden}
+.pc-bar-fill{height:100%;background:linear-gradient(90deg,#15803D,#65A30D);border-radius:3px;position:absolute;left:0;top:0}
+.pc-bar-dot{width:10px;height:10px;border-radius:50%;background:#7C3AED;border:2px solid #fff;position:absolute;top:50%;transform:translate(-50%,-50%)}
+.pc-pcts{display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px}
+.off-pc .pc-hdr{background:#EAF3DE}.off-pc .pc-chn,.off-pc .pc-gv{color:#3B6D11}
+.off-pc .pc-gpct,.off-pc .pc-sell{background:#C0DD97;color:#3B6D11}
+.onl-pc .pc-hdr{background:#DBEAFE}.onl-pc .pc-chn,.onl-pc .pc-gv{color:#1E40AF}
+.onl-pc .pc-gpct,.onl-pc .pc-sell{background:#BFDBFE;color:#1E40AF}
+.shp-pc .pc-hdr{background:#FEE2E2}.shp-pc .pc-chn,.shp-pc .pc-gv{color:#B91C1C}
+.shp-pc .pc-gpct,.shp-pc .pc-sell{background:#FECACA;color:#B91C1C}
+/* diff bar */
+.diff-bar{display:flex;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.diff-cell{flex:1;padding:8px 6px;text-align:center;background:#F9FAFB}
+.diff-cell+.diff-cell{border-left:1px solid #E5E7EB}
+.diff-lbl{font-size:10px;color:#6B7280;margin-bottom:2px}
+.diff-v{font-size:12px;font-weight:700}
+.pos{color:#15803D}.neg{color:#B91C1C}.neu{color:#9CA3AF}
+
+/* fee summary */
+.fee-block{background:#F9FAFB;border-radius:8px;padding:10px}
+.fee-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:11px}
+.fee-row span:first-child{color:#6B7280;flex:1}
+.fee-row span:last-child{font-weight:600;color:#1a1a2e;white-space:nowrap}
+.fee-tot{border-top:1px solid #E5E7EB;margin-top:5px;padding-top:6px;font-size:13px}
+.fee-big{font-size:18px;font-weight:700}
+.ship-box{border:1px solid #E5E7EB;border-radius:8px;padding:10px;margin-top:8px}
+.ship-seg{display:flex;border:1px solid #E5E7EB;border-radius:6px;overflow:hidden;margin-bottom:6px}
+.ship-seg button{flex:1;padding:4px 0;font-size:11px;border:none;cursor:pointer;background:#fff;color:#6B7280}
+.ship-seg button.on{background:#FEE2E2;color:#B91C1C;font-weight:700}
+.ship-inp{display:flex;align-items:center;gap:8px;margin-top:6px}
+.ship-inp label{font-size:12px;color:#6B7280;flex:1}
+.ship-inp input{width:80px;padding:5px 8px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px}
+.pill-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pill{font-size:11px;padding:3px 10px;border-radius:99px;background:#F3F4F6;border:1px solid #E5E7EB;color:#6B7280}
+.pill span{color:#1a1a2e;font-weight:600}
+.note{font-size:10px;color:#9CA3AF;line-height:1.6;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>💎 BOOM BIM — Crystal Price Calculator</h1>
+<p class="subtitle">ตั้งราคาขาย Offline · Online · Shopee | อัปเดต เม.ย. 2569</p>
+
+<div class="grid">
+<!-- LEFT -->
+<div>
+  <div class="card">
+    <p class="lbl">ข้อมูลสินค้า</p>
+    <div class="f"><label>ชนิดหิน / คริสตัล</label><input type="text" id="stone" placeholder="เช่น Amethyst, Rose Quartz..."/></div>
+    <div class="r2"><div class="f"><label>ขนาด Bead (mm)</label><input type="number" id="bead" placeholder="เช่น 8" min="1"/></div></div>
+    <label style="display:block;font-size:12px;color:#6B7280;margin-bottom:5px">ราคาต้นทุนหิน</label>
+    <div class="cx-wrap">
+      <div class="cx-row"><span class="cx-cur usd">USD</span><input type="number" id="sc_usd" value="3.5" min="0" step="0.01" oninput="onUSD()"/></div>
+      <div class="cx-row"><span class="cx-cur thb">THB</span><input type="number" id="sc_thb" min="0" step="1" oninput="onTHB()"/></div>
+      <div class="cx-hint"><span>USD→THB ×33</span><span>THB→USD ÷32</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="lbl">ต้นทุนอื่น ๆ</p>
+    <div class="r2">
+      <div class="f"><label>กล่อง (฿)</label><input type="number" id="box" value="75" min="0" oninput="calc()"/></div>
+      <div class="f"><label>อุปกรณ์ (฿)</label><input type="number" id="acc" value="25" min="0" oninput="calc()"/></div>
+    </div>
+    <div class="f"><label>ค่าส่ง Offline / Online (฿)</label><input type="number" id="ship" value="50" min="0" oninput="calc()"/></div>
+    <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;cursor:pointer;margin-bottom:2px">
+      <input type="checkbox" id="cert" onchange="calc()" style="width:16px;height:16px;accent-color:#15803D;cursor:pointer;flex-shrink:0"/>
+      <span style="font-size:12px;color:#15803D;font-weight:600">📜 คิดค่า Certificate</span>
+      <span style="font-size:11px;color:#6B7280;margin-left:auto">+฿300</span>
+    </label>
+    <div class="hr"></div>
+    <div id="cost-box" class="sb"></div>
+  </div>
+
+  <div class="card">
+    <p class="lbl">% กำไรที่ต้องการ</p>
+    <div class="sl"><label>Offline</label><input type="range" id="m_off" min="1" max="500" value="100" step="1" oninput="syncNum('m_off','n_off');calc()"/><input type="number" id="n_off" value="100" min="1" max="500" step="1" oninput="syncSlider('n_off','m_off');calc()" style="width:58px;padding:4px 6px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-weight:700;text-align:right"/><span style="font-size:12px;color:#6B7280;margin-left:2px">%</span></div>
+    <div class="sl"><label>Online</label><input type="range" id="m_onl" min="1" max="500" value="120" step="1" oninput="syncNum('m_onl','n_onl');calc()"/><input type="number" id="n_onl" value="120" min="1" max="500" step="1" oninput="syncSlider('n_onl','m_onl');calc()" style="width:58px;padding:4px 6px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-weight:700;text-align:right"/><span style="font-size:12px;color:#6B7280;margin-left:2px">%</span></div>
+    <div class="sl"><label>Shopee (กำไรสุทธิ)</label><input type="range" id="m_shp" min="1" max="500" value="120" step="1" oninput="syncNum('m_shp','n_shp');calc()"/><input type="number" id="n_shp" value="120" min="1" max="500" step="1" oninput="syncSlider('n_shp','m_shp');calc()" style="width:58px;padding:4px 6px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-weight:700;text-align:right"/><span style="font-size:12px;color:#6B7280;margin-left:2px">%</span></div>
+  </div>
+
+  <div class="ads-card">
+    <p class="ads-lbl">📣 ค่าโฆษณา — 50+ SKU</p>
+    <div class="ads-ch-seg">
+      <button class="ach-btn on" id="a-off" onclick="toggleAds('off')">Offline</button>
+      <button class="ach-btn on" id="a-onl" onclick="toggleAds('onl')">Online</button>
+      <button class="ach-btn on" id="a-shp" onclick="toggleAds('shp')">Shopee</button>
+    </div>
+    <div style="display:flex;height:5px;border-radius:3px;overflow:hidden;margin-bottom:3px">
+      <div style="flex:1;background:#16A34A"></div><div style="flex:1;background:#65A30D"></div>
+      <div style="flex:1;background:#CA8A04"></div><div style="flex:1;background:#EA580C"></div><div style="flex:1;background:#DC2626"></div>
+    </div>
+    <div style="display:flex;font-size:9px;color:#9CA3AF;justify-content:space-between;margin-bottom:8px"><span>&lt;5%⭐</span><span>5–8%🟢</span><span>8–13%🟡</span><span>13–18%🟠</span><span>&gt;18%🔴</span></div>
+    <div class="sl"><label style="color:#7C3AED;font-weight:600">ACoS ปัจจุบัน</label><input type="range" id="acos" min="0" max="40" value="10" step="0.5" oninput="calc()" style="accent-color:#7C3AED"/><span class="sv" id="v_acos" style="color:#7C3AED">10%</span></div>
+    <div class="sl"><label style="color:#15803D;font-size:11px">🟢 Best ACoS</label><input type="range" id="acos_best" min="0" max="20" value="5" step="0.5" oninput="calc()" style="accent-color:#16A34A"/><span class="sv" id="v_best" style="color:#15803D">5%</span></div>
+    <div class="sl"><label style="color:#B91C1C;font-size:11px">🔴 Worst ACoS</label><input type="range" id="acos_worst" min="5" max="40" value="18" step="0.5" oninput="calc()" style="accent-color:#DC2626"/><span class="sv" id="v_worst" style="color:#B91C1C">18%</span></div>
+    <div id="ads-zone" class="ads-zone"></div>
+    <div class="ads-m3">
+      <div class="ads-m"><div class="ads-ml">ROAS</div><div class="ads-mv" id="m-roas">10x</div></div>
+      <div class="ads-m"><div class="ads-ml">Break-even</div><div class="ads-mv" id="m-be">—</div></div>
+      <div class="ads-m"><div class="ads-ml">Buffer</div><div class="ads-mv" id="m-buf">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="lbl">ค่าธรรมเนียม Shopee TH — เครื่องประดับ <span class="tag tcat">เม.ย. 2569</span></p>
+    <div class="seg">
+      <button class="on" id="btn-r" onclick="setStore('r')">ร้านทั่วไป</button>
+      <button id="btn-m" onclick="setStore('m')">Shopee Mall</button>
+    </div>
+    <div id="fee-block" class="fee-block"></div>
+    <div class="ship-box">
+      <p style="font-size:12px;font-weight:700;margin-bottom:6px">ค่าส่งบน Shopee</p>
+      <div class="ship-seg">
+        <button class="on" id="ss-buyer" onclick="setSh('buyer')">ผู้ซื้อจ่าย</button>
+        <button id="ss-seller" onclick="setSh('seller')">ผู้ขายจ่าย</button>
+        <button id="ss-free" onclick="setSh('free')">ส่งฟรี Xtra</button>
+      </div>
+      <div id="ship-detail" style="font-size:11px;color:#6B7280"></div>
+      <div id="ship-inp-wrap" style="display:none" class="ship-inp">
+        <label id="sil">ค่าส่ง (฿)</label>
+        <input type="number" id="shp_ship" value="50" min="0" oninput="calc()"/>
+      </div>
+    </div>
+    <p class="note" id="fee-note"></p>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div>
+  <div id="pill-bar" class="pill-bar" style="display:none"></div>
+
+  <div class="ch">
+    <div class="ch-h off-h"><span class="ch-n">Offline</span><span class="ch-p off-c" id="p-off">฿0</span></div>
+    <div class="ch-b"><table>
+      <tr><td>ต้นทุนรวม</td><td id="d-off-c">฿0</td></tr>
+      <tr><td>กำไรขั้นต้น</td><td id="d-off-p">฿0</td></tr>
+      <tr class="ads-r"><td>└ ค่าโฆษณา</td><td id="d-off-ads">฿0</td></tr>
+      <tr class="net-r"><td>กำไรสุทธิ</td><td id="d-off-net">฿0</td></tr>
+    </table></div>
+  </div>
+  <div class="ch">
+    <div class="ch-h onl-h"><span class="ch-n">Online</span><span class="ch-p onl-c" id="p-onl">฿0</span></div>
+    <div class="ch-b"><table>
+      <tr><td>ต้นทุนรวม</td><td id="d-onl-c">฿0</td></tr>
+      <tr><td>กำไรขั้นต้น</td><td id="d-onl-p">฿0</td></tr>
+      <tr class="ads-r"><td>└ ค่าโฆษณา</td><td id="d-onl-ads">฿0</td></tr>
+      <tr class="net-r"><td>กำไรสุทธิ</td><td id="d-onl-net">฿0</td></tr>
+    </table></div>
+  </div>
+  <div class="ch">
+    <div class="ch-h shp-h"><span class="ch-n">Shopee <span id="store-tag"></span></span><span class="ch-p shp-c" id="p-shp">฿0</span></div>
+    <div class="ch-b"><table>
+      <tr><td>ต้นทุน + ค่าส่ง Shopee</td><td id="d-shp-c">฿0</td></tr>
+      <tr><td>ค่าธรรมเนียม Shopee</td><td id="d-shp-fee">฿0</td></tr>
+      <tr class="sub"><td>└ Comm/Txn/Tech/Infra</td><td id="d-shp-detail">—</td></tr>
+      <tr><td>กำไรขั้นต้น</td><td id="d-shp-p">฿0</td></tr>
+      <tr class="ads-r"><td>└ ค่าโฆษณา</td><td id="d-shp-ads">฿0</td></tr>
+      <tr class="net-r"><td>กำไรสุทธิ</td><td id="d-shp-net">฿0</td></tr>
+    </table></div>
+  </div>
+
+  <p class="lbl" style="margin:4px 0 6px">สรุปต้นทุน</p>
+  <div id="full-sum" class="sb" style="margin-bottom:12px"></div>
+
+  <!-- PROFIT SUMMARY -->
+  <div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:12px">
+    <p class="lbl">สรุปกำไรต่อออเดอร์</p>
+    <div class="profit-row">
+      <div class="pc off-pc">
+        <div class="pc-hdr">
+          <div class="pc-chn">Offline</div>
+          <div class="pc-sell" id="s-off-sell">฿0</div>
+          <div class="pc-gr">กำไรก่อน Ads</div>
+          <div class="pc-gv" id="s-off-gv">฿0</div>
+          <span class="pc-gpct" id="s-off-gpct">—</span>
+        </div>
+        <div class="pc-net">
+          <div class="pc-nl">หลัง Ads — Range</div>
+          <div class="pc-range-row">
+            <div><div style="font-size:9px;color:#15803D;font-weight:700;margin-bottom:1px">BEST</div><div class="pc-best" id="s-off-best">฿0</div></div>
+            <div class="range-arrow">→</div>
+            <div style="text-align:right"><div style="font-size:9px;color:#B91C1C;font-weight:700;margin-bottom:1px">WORST</div><div class="pc-worst" id="s-off-worst">฿0</div></div>
+          </div>
+          <div class="pc-bar-wrap"><div class="pc-bar-fill" id="s-off-bar" style="width:60%"></div><div class="pc-bar-dot" id="s-off-dot" style="left:60%"></div></div>
+          <div class="pc-pcts"><span style="color:#15803D;font-size:10px" id="s-off-bpct">—</span><span style="color:#7C3AED;font-size:10px" id="s-off-cpct">—</span><span style="color:#B91C1C;font-size:10px" id="s-off-wpct">—</span></div>
+        </div>
+      </div>
+      <div class="pc onl-pc">
+        <div class="pc-hdr">
+          <div class="pc-chn">Online</div>
+          <div class="pc-sell" id="s-onl-sell">฿0</div>
+          <div class="pc-gr">กำไรก่อน Ads</div>
+          <div class="pc-gv" id="s-onl-gv">฿0</div>
+          <span class="pc-gpct" id="s-onl-gpct">—</span>
+        </div>
+        <div class="pc-net">
+          <div class="pc-nl">หลัง Ads — Range</div>
+          <div class="pc-range-row">
+            <div><div style="font-size:9px;color:#15803D;font-weight:700;margin-bottom:1px">BEST</div><div class="pc-best" id="s-onl-best">฿0</div></div>
+            <div class="range-arrow">→</div>
+            <div style="text-align:right"><div style="font-size:9px;color:#B91C1C;font-weight:700;margin-bottom:1px">WORST</div><div class="pc-worst" id="s-onl-worst">฿0</div></div>
+          </div>
+          <div class="pc-bar-wrap"><div class="pc-bar-fill" id="s-onl-bar" style="width:60%"></div><div class="pc-bar-dot" id="s-onl-dot" style="left:60%"></div></div>
+          <div class="pc-pcts"><span style="color:#15803D;font-size:10px" id="s-onl-bpct">—</span><span style="color:#7C3AED;font-size:10px" id="s-onl-cpct">—</span><span style="color:#B91C1C;font-size:10px" id="s-onl-wpct">—</span></div>
+        </div>
+      </div>
+      <div class="pc shp-pc">
+        <div class="pc-hdr">
+          <div class="pc-chn" id="s-shp-ch">Shopee</div>
+          <div class="pc-sell" id="s-shp-sell">฿0</div>
+          <div class="pc-gr">กำไรก่อน Ads</div>
+          <div class="pc-gv" id="s-shp-gv">฿0</div>
+          <span class="pc-gpct" id="s-shp-gpct">—</span>
+        </div>
+        <div class="pc-net">
+          <div class="pc-nl">หลัง Ads — Range</div>
+          <div class="pc-range-row">
+            <div><div style="font-size:9px;color:#15803D;font-weight:700;margin-bottom:1px">BEST</div><div class="pc-best" id="s-shp-best">฿0</div></div>
+            <div class="range-arrow">→</div>
+            <div style="text-align:right"><div style="font-size:9px;color:#B91C1C;font-weight:700;margin-bottom:1px">WORST</div><div class="pc-worst" id="s-shp-worst">฿0</div></div>
+          </div>
+          <div class="pc-bar-wrap"><div class="pc-bar-fill" id="s-shp-bar" style="width:60%"></div><div class="pc-bar-dot" id="s-shp-dot" style="left:60%"></div></div>
+          <div class="pc-pcts"><span style="color:#15803D;font-size:10px" id="s-shp-bpct">—</span><span style="color:#7C3AED;font-size:10px" id="s-shp-cpct">—</span><span style="color:#B91C1C;font-size:10px" id="s-shp-wpct">—</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="diff-bar">
+      <div class="diff-cell"><div class="diff-lbl">Online vs Offline</div><div class="diff-v" id="dff1">—</div></div>
+      <div class="diff-cell"><div class="diff-lbl">Shopee vs Offline</div><div class="diff-v" id="dff2">—</div></div>
+      <div class="diff-cell"><div class="diff-lbl">Shopee vs Online</div><div class="diff-v" id="dff3">—</div></div>
+    </div>
+  </div>
+
+
+</div>
+</div>
+
+<script>
+var R_USD=33,R_THB=32,INFRA=1.07;
+var FEES={r:{comm:3.00,txn:3.21,tech:5.35},m:{comm:7.49,txn:3.21,tech:5.35}};
+var store='r',shMode='buyer',_lck=false;
+var adsOn={off:true,onl:true,shp:true};
+var ZONES=[
+  {max:5,cls:'z-ex',icon:'⭐',lbl:'ยอดเยี่ยม — Organic แข็งแกร่ง โฆษณาเสริม'},
+  {max:8,cls:'z-gd',icon:'🟢',lbl:'ดีมาก — กำไรดี scale ได้'},
+  {max:13,cls:'z-ok',icon:'🟡',lbl:'มาตรฐาน — เหมาะสำหรับ 50+ SKU'},
+  {max:18,cls:'z-tg',icon:'🟠',lbl:'ตึง — รับได้ช่วง Campaign'},
+  {max:999,cls:'z-dg',icon:'🔴',lbl:'อันตราย — เกิน break-even ต้อง review'}
+];
+
+// init
+document.getElementById('sc_thb').value=(3.5*R_USD).toFixed(0);
+
+function onUSD(){if(_lck)return;_lck=true;var u=parseFloat(document.getElementById('sc_usd').value)||0;document.getElementById('sc_thb').value=u>0?(u*R_USD).toFixed(0):'';_lck=false;calc();}
+function onTHB(){if(_lck)return;_lck=true;var t=parseFloat(document.getElementById('sc_thb').value)||0;document.getElementById('sc_usd').value=t>0?(t/R_THB).toFixed(2):'';_lck=false;calc();}
+function toggleAds(ch){adsOn[ch]=!adsOn[ch];document.getElementById('a-'+ch).classList.toggle('on',adsOn[ch]);calc();}
+function setStore(t){store=t;document.getElementById('btn-r').classList.toggle('on',t==='r');document.getElementById('btn-m').classList.toggle('on',t==='m');renderFee();calc();}
+function setSh(m){
+  shMode=m;['buyer','seller','free'].forEach(function(x){document.getElementById('ss-'+x).classList.toggle('on',x===m);});
+  var w=document.getElementById('ship-inp-wrap'),d=document.getElementById('ship-detail'),l=document.getElementById('sil');
+  if(m==='buyer'){w.style.display='none';d.textContent='ผู้ซื้อชำระค่าส่งเอง';}
+  else if(m==='seller'){w.style.display='flex';l.textContent='ค่าส่ง (฿)';d.textContent='ผู้ขายรับผิดชอบค่าส่ง';}
+  else{w.style.display='flex';l.textContent='ค่าส่งฟรี (฿)';d.innerHTML='เข้าโปรส่งฟรี — <b>ผู้ขายออกค่าส่ง</b>';}
+  calc();
+}
+function renderFee(){
+  var f=FEES[store],tot=f.comm+f.txn+f.tech;
+  var cl=store==='r'?'Commission (เครื่องประดับ) <span class="tag tvat">รวม VAT</span>':'Commission <span class="tag tmall">Mall</span><span class="tag tvat">รวม VAT</span>';
+  document.getElementById('fee-block').innerHTML=
+    '<div class="fee-row"><span>'+cl+'</span><span>'+f.comm.toFixed(2)+'%</span></div>'+
+    '<div class="fee-row"><span>Transaction Fee <span class="tag tvat">รวม VAT</span></span><span>'+f.txn.toFixed(2)+'%</span></div>'+
+    '<div class="fee-row"><span>Technical Support <span class="tag tnew">ก.พ. 2569</span></span><span>'+f.tech.toFixed(2)+'%</span></div>'+
+    '<div class="fee-row"><span>Platform Infrastructure</span><span>฿1.07/order</span></div>'+
+    '<div class="fee-row fee-tot"><span style="font-weight:700">รวม</span><span class="fee-big shp-c">'+tot.toFixed(2)+'%<span style="font-size:11px;font-weight:400"> + ฿1.07</span></span></div>';
+  document.getElementById('store-tag').innerHTML=store==='m'?'<span class="tag tmall" style="font-size:10px">Mall</span>':'';
+  document.getElementById('s-shp-ch').textContent=store==='m'?'Shopee Mall':'Shopee';
+  document.getElementById('fee-note').innerHTML=store==='r'?'* Commission 3% (รวม VAT) หมวดเครื่องประดับ':'* Commission 7.49% (~7% excl.VAT) Mall';
+}
+function fmt(n){return'฿'+Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtP(n){return n.toFixed(1)+'%';}
+function fmtR(a){return a>0?(1/a).toFixed(1)+'x':'∞';}
+function vn(id){return parseFloat(document.getElementById(id).value)||0;}
+function setDiff(id,a,b){var el=document.getElementById(id);if(!a&&!b){el.textContent='—';el.className='diff-v neu';return;}var d=a-b;el.textContent=(d>0?'+':'')+d.toFixed(1)+'%';el.className='diff-v '+(d>0?'pos':d<0?'neg':'neu');}
+
+function netAds(gross,price,acos,on){return on?gross-price*acos:gross;}
+
+function renderCard(p,price,gross,gpct,cost,acosB,acosC,acosW,on){
+  var nB=netAds(gross,price,acosB,on),nC=netAds(gross,price,acosC,on),nW=netAds(gross,price,acosW,on);
+  var pB=cost>0?nB/cost*100:0,pC=cost>0?nC/cost*100:0,pW=cost>0?nW/cost*100:0;
+  document.getElementById('s-'+p+'-sell').textContent=fmt(price);
+  document.getElementById('s-'+p+'-gv').textContent=fmt(gross);
+  document.getElementById('s-'+p+'-gpct').textContent=cost>0?fmtP(gpct):'—';
+  document.getElementById('s-'+p+'-best').textContent=fmt(nB);
+  document.getElementById('s-'+p+'-worst').textContent=fmt(nW);
+  document.getElementById('s-'+p+'-bpct').textContent=cost>0?fmtP(pB):'—';
+  document.getElementById('s-'+p+'-cpct').textContent=cost>0?fmtP(pC):'—';
+  document.getElementById('s-'+p+'-wpct').textContent=cost>0?fmtP(pW):'—';
+  var span=nB-nW,fillPct=span>0?100:0;
+  var dotPct=span>0?Math.max(5,Math.min(95,(nB-nC)/span*100)):50;
+  document.getElementById('s-'+p+'-bar').style.width=fillPct+'%';
+  document.getElementById('s-'+p+'-dot').style.left=dotPct+'%';
+  return pC;
+}
+
+function syncNum(sliderId,numId){document.getElementById(numId).value=document.getElementById(sliderId).value;}
+function syncSlider(numId,sliderId){var v=Math.max(1,Math.min(500,parseInt(document.getElementById(numId).value)||1));document.getElementById(sliderId).value=v;}
+function calc(){
+  var stone=document.getElementById('stone').value.trim(),bead=document.getElementById('bead').value.trim();
+  var sc=vn('sc_thb'),usd=vn('sc_usd'),box=vn('box'),acc=vn('acc'),ship=vn('ship');
+  var cert=document.getElementById('cert').checked?300:0;
+  var mOff=vn('n_off'),mOnl=vn('n_onl'),mShp=vn('n_shp');
+  var aC=vn('acos')/100,aB=vn('acos_best')/100,aW=vn('acos_worst')/100;
+  var f=FEES[store],fr=(f.comm+f.txn+f.tech)/100;
+  var ss=shMode==='buyer'?0:vn('shp_ship');
+  document.getElementById('v_acos').textContent=(aC*100).toFixed(1)+'%';
+  document.getElementById('v_best').textContent=(aB*100).toFixed(1)+'%';
+  document.getElementById('v_worst').textContent=(aW*100).toFixed(1)+'%';
+
+  var base=sc+box+acc+ship+cert,shpC=sc+box+acc+ss+cert;
+  var ut=usd>0?' ($'+usd.toFixed(2)+')':'';
+
+  document.getElementById('cost-box').innerHTML=
+    '<div class="sr"><span>ต้นทุนหิน'+ut+'</span><span>'+fmt(sc)+'</span></div>'+
+    '<div class="sr"><span>กล่อง</span><span>'+fmt(box)+'</span></div>'+
+    '<div class="sr"><span>อุปกรณ์</span><span>'+fmt(acc)+'</span></div>'+
+    (cert?'<div class="sr"><span>Certificate</span><span>'+fmt(cert)+'</span></div>':'')+
+    '<div class="sr"><span>ค่าส่ง</span><span>'+fmt(ship)+'</span></div>'+
+    '<div class="sr t"><span>ต้นทุนรวม</span><span>'+fmt(base)+'</span></div>';
+
+  var pOff=base*(1+mOff/100),grOff=pOff-base,gpOff=base>0?grOff/base*100:0;
+  var adOffC=adsOn.off?pOff*aC:0;
+  document.getElementById('p-off').textContent=fmt(pOff);
+  document.getElementById('d-off-c').textContent=fmt(base);
+  document.getElementById('d-off-p').textContent=fmt(grOff);
+  document.getElementById('d-off-ads').textContent=adsOn.off?'-'+fmt(adOffC):'ไม่ใช้';
+  document.getElementById('d-off-net').textContent=fmt(grOff-adOffC);
+  var pcOff=renderCard('off',pOff,grOff,gpOff,base,aB,aC,aW,adsOn.off);
+
+  var pOnl=base*(1+mOnl/100),grOnl=pOnl-base,gpOnl=base>0?grOnl/base*100:0;
+  var adOnlC=adsOn.onl?pOnl*aC:0;
+  document.getElementById('p-onl').textContent=fmt(pOnl);
+  document.getElementById('d-onl-c').textContent=fmt(base);
+  document.getElementById('d-onl-p').textContent=fmt(grOnl);
+  document.getElementById('d-onl-ads').textContent=adsOn.onl?'-'+fmt(adOnlC):'ไม่ใช้';
+  document.getElementById('d-onl-net').textContent=fmt(grOnl-adOnlC);
+  var pcOnl=renderCard('onl',pOnl,grOnl,gpOnl,base,aB,aC,aW,adsOn.onl);
+
+  var tgt=shpC*(1+mShp/100)+INFRA,pShp=shpC>0?tgt/(1-fr):0;
+  var ftot=pShp*fr+INFRA,grShp=pShp-shpC-ftot;
+  var adShpC=adsOn.shp?pShp*aC:0;
+  var gpShp=shpC>0?grShp/shpC*100:0;
+  document.getElementById('p-shp').textContent=fmt(pShp);
+  document.getElementById('d-shp-c').textContent=fmt(shpC);
+  document.getElementById('d-shp-fee').textContent=fmt(ftot);
+  document.getElementById('d-shp-detail').textContent=fmt(pShp*f.comm/100)+'/'+fmt(pShp*f.txn/100)+'/'+fmt(pShp*f.tech/100)+'/'+fmt(INFRA);
+  document.getElementById('d-shp-p').textContent=fmt(grShp);
+  document.getElementById('d-shp-ads').textContent=adsOn.shp?'-'+fmt(adShpC):'ไม่ใช้';
+  document.getElementById('d-shp-net').textContent=fmt(grShp-adShpC);
+  var pcShp=renderCard('shp',pShp,grShp,gpShp,shpC,aB,aC,aW,adsOn.shp);
+
+  setDiff('dff1',pcOnl,pcOff);setDiff('dff2',pcShp,pcOff);setDiff('dff3',pcShp,pcOnl);
+
+  var acPct=aC*100,be=pOnl>0?grOnl/pOnl*100:0,buf=be-acPct;
+  var z=ZONES.find(function(x){return acPct<x.max;})||ZONES[4];
+  var zEl=document.getElementById('ads-zone');
+  zEl.className='ads-zone '+z.cls;
+  zEl.innerHTML='<span>'+z.icon+'</span><span style="flex:1">'+z.lbl+'</span><span style="font-size:10px;opacity:.8">'+acPct.toFixed(1)+'%</span>';
+  document.getElementById('m-roas').textContent=fmtR(aC);
+  document.getElementById('m-be').textContent=be>0?be.toFixed(1)+'%':'—';
+  document.getElementById('m-buf').textContent=buf>0?'+'+buf.toFixed(1)+'%':buf.toFixed(1)+'%';
+
+  var bar=document.getElementById('pill-bar');
+  if(stone||bead){bar.style.display='flex';bar.innerHTML=(stone?'<span class="pill"><span>'+stone+'</span></span>':'')+(bead?'<span class="pill">Bead <span>'+bead+' mm</span></span>':'');}
+  else bar.style.display='none';
+
+  document.getElementById('full-sum').innerHTML=
+    '<div class="sr"><span>ต้นทุนหิน'+ut+'</span><span>'+fmt(sc)+'</span></div>'+
+    '<div class="sr"><span>กล่อง</span><span>'+fmt(box)+'</span></div>'+
+    '<div class="sr"><span>อุปกรณ์</span><span>'+fmt(acc)+'</span></div>'+
+    (cert?'<div class="sr"><span>Certificate</span><span>'+fmt(cert)+'</span></div>':'')+
+    '<div class="sr"><span>ค่าส่ง</span><span>'+fmt(ship)+'</span></div>'+
+    '<div class="sr t"><span>ต้นทุนรวม</span><span>'+fmt(base)+'</span></div>';
+}
+
+
+['stone','bead','box','acc','ship'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',calc);
+});
+renderFee();setSh('buyer');calc();
+</script>
+</body>
+</html>
